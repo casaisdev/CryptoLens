@@ -23,7 +23,7 @@ async function getUserFavorites(supabaseClient, userId) {
 
 // Function to update a user's favorites in Supabase
 async function updateUserFavorites(supabaseClient, userId, favorites) {
-  // dedupe y normaliza ids por si llegan repetidos/case
+  // Dedupe and normalize IDs in case repeated values or case variants arrive
   const unique = Array.from(new Set((favorites || []).map((id) => String(id).toLowerCase())));
 
   // Try transactional RPC if available

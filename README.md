@@ -117,6 +117,9 @@ REDIS_PORT=<redis_port>
 REDIS_USERNAME=<redis_username>
 REDIS_PASSWORD=<redis_password>
 
+# Keepalive endpoint (external cron)
+KEEPALIVE_SECRET=<strong_random_keepalive_secret>
+
 # Logging
 LOG_LEVEL=info
 ```
@@ -144,6 +147,10 @@ LOG_LEVEL=info
   - Copy `host`, `port`, `username`, and `password`.
   - Note: if your provider requires TLS, adjust `ioredis` connection options accordingly (many dev environments work without TLS; verify production requirements).
   - Recommendation: Redis Cloud (managed, production-grade): https://cloud.redis.io/
+- Keepalive:
+  - Generate a long random value for `KEEPALIVE_SECRET`.
+  - Your VPS cron should call `GET /api/keepalive` with header `x-keepalive-secret: <KEEPALIVE_SECRET>`.
+  - Use a secret different from `NEXTAUTH_SECRET` and `SUPABASE_JWT_SECRET`.
 
 ---
 
@@ -179,15 +186,18 @@ Notes:
 - Control verbosity with `LOG_LEVEL` (`debug`, `info`, `warn`, `error`). Default is `info`.
 - Per-request correlation via `requestId` from middleware; appears on API logs.
 - Core logger: `lib/logger.js` with robust `Error` serialization and child loggers per request.
-- Instrumented APIs: `pages/api/tokens/all.js` and `pages/api/auth/[...nextauth].js`.
+- Instrumented APIs: `pages/api/tokens/all.js`, `pages/api/auth/[...nextauth].js`, and `pages/api/keepalive.js`.
 - Optional: install `pino-pretty` locally for human-readable dev output.
 
 ## API Reference
-- `GET /api/fetchTokens?ids=all|favorites|id1,id2,...` — Returns price snapshots.
+- `GET /api/tokens/all` — Returns the aggregated top-token price snapshots.
+- `GET /api/fetchTokens?ids=favorites|id1,id2,...` — Returns filtered price snapshots by favorites or explicit IDs.
+- `GET /api/fetchTokens?ids=all` — Deprecated; use `GET /api/tokens/all`.
 - `GET /api/token/[id]` — Returns detailed token data and 7-day chart (with fallbacks).
 - `POST /api/updateFavorites` — Upserts favorites under RLS.
 - `POST /api/updateProfile` — Updates profile fields (validated links).
 - `POST /api/wallet` — Wallet challenge, link/unlink, status.
+- `GET /api/keepalive` — Internal operational endpoint used by external cron to verify Redis and Supabase reachability.
 
 ### Authentication Flow
 - Google: standard OAuth via NextAuth.
@@ -197,6 +207,12 @@ Notes:
 ### Price Cache
 - `lib/priceCache.js` pre-warms prices and stores in Redis.
 - Cron every 5 minutes; fallback to CoinMarketCap when CoinGecko fails.
+
+### Keepalive Endpoint
+- `GET /api/keepalive` is an internal operational endpoint used by external cron jobs (for example, from a VPS).
+- Required header: `x-keepalive-secret` matching `KEEPALIVE_SECRET`.
+- It performs a lightweight Redis read (`prices:all`) and a minimal Supabase query (`profiles` limit 1).
+- Success response includes `ok`, Redis status, and Supabase status.
 
 ---
 
@@ -253,7 +269,8 @@ This project is intended as a base for a Web3 dashboard. Adapt and extend as nee
 - RLS Policies: allow each user to operate only on their own rows in `profiles` and `favorites` using `(auth.jwt() ->> 'sub') = user_id`.
 - Data Flow:
   - Favorites: UI → `pages/api/updateFavorites.js` → Supabase RPC/insert under RLS → persisted per user.
-  - Tokens list: UI → `pages/api/fetchTokens.js` → Redis cache (`lib/priceCache.js`) → CoinGecko primary, CMC fallback.
+  - Tokens list: UI → `pages/api/tokens/all.js` → Redis cache (`lib/priceCache.js`) → CoinGecko primary, CMC fallback.
+  - Filtered/favorites tokens: UI → `pages/api/fetchTokens.js` (`ids=favorites|id1,id2,...`) → Redis cache (`lib/priceCache.js`) with provider fallback.
   - Token details + chart: UI → `pages/api/token/[id].js` → CoinGecko market data and chart; fallback to CMC `quotes/latest` if needed.
 - Price Cache & Cron:
   - Redis keys: `prices:all` (TTL 300s). Functions: `getAllPrices`, `refreshAllPrices`.
@@ -280,11 +297,14 @@ This project is intended as a base for a Web3 dashboard. Adapt and extend as nee
   - Server-only modules: `lib/supabase.js`, `lib/profile.js`, `lib/priceCache.js` throw if imported in browser.
   - Cookies: challenge cookie is HMAC-protected and time-bound.
 - API Endpoints (summary):
-  - `GET /api/fetchTokens?ids=all|favorites|id1,id2,...` — returns price snapshots.
+  - `GET /api/tokens/all` — returns aggregated top-token price snapshots.
+  - `GET /api/fetchTokens?ids=favorites|id1,id2,...` — returns filtered price snapshots.
+  - `GET /api/fetchTokens?ids=all` — deprecated; use `GET /api/tokens/all`.
   - `GET /api/token/[id]` — returns detailed token data and 7-day chart (with fallbacks).
   - `POST /api/updateFavorites` — upserts favorites under RLS.
   - `POST /api/updateProfile` — updates profile fields (validated links).
   - `POST /api/wallet` — wallet challenge, link/unlink, status.
+  - `GET /api/keepalive` — internal operational endpoint used by external cron to verify Redis and Supabase reachability.
 - Configuration:
   - Next.js config in `next.config.mjs` and ESLint in `eslint.config.mjs`.
   - Absolute imports via `jsconfig.json`.
