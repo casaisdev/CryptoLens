@@ -3,6 +3,7 @@ import "@/styles/globals.css";
 import '@rainbow-me/rainbowkit/styles.css';
 import { Toaster } from "@/components/ui/sonner";
 import Head from "next/head";
+import { SITE_URL } from "@/lib/siteUrl";
 import Web3Providers from "@/components/Web3Providers";
 
 export default function App({ Component, pageProps }) {
@@ -16,7 +17,7 @@ export default function App({ Component, pageProps }) {
         <meta property="og:title" content="CryptoLens" />
         <meta property="og:description" content="Explore crypto tokens, track prices, and manage favorites with CryptoLens." />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://cryptolens.casaislabs.com/" />
+        <meta property="og:url" content={`${SITE_URL}/`} />
         <meta property="og:image" content="/globe.svg" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="CryptoLens" />
@@ -25,7 +26,7 @@ export default function App({ Component, pageProps }) {
         <meta name="theme-color" content="#0b0f13" />
         <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" sizes="any" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="canonical" href="https://cryptolens.casaislabs.com/" />
+        <link rel="canonical" href={`${SITE_URL}/`} />
       </Head>
       <Component {...pageProps} />
       <Toaster />

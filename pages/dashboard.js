@@ -5,6 +5,7 @@ import AppHeader from "@/components/AppHeader";
 import { toast } from "sonner"; // Import the toast library
 import { parseApiError, formatValidationDetails, getFriendlyErrorMessage } from '@/lib/apiErrors';
 import Head from "next/head";
+import { SITE_URL } from "@/lib/siteUrl";
 import { createLogger } from '@/lib/logger';
 const log = createLogger('client:dashboardPage');
 
@@ -211,7 +212,7 @@ export default function Dashboard({ tokens }) {
       <Head>
         <title>CryptoLens — Dashboard</title>
         <meta name="description" content="Your personalized crypto dashboard to track tokens and manage favorites." />
-        <link rel="canonical" href="https://cryptolens.casaislabs.com/dashboard" />
+        <link rel="canonical" href={`${SITE_URL}/dashboard`} />
       </Head>
       <AppHeader title="CryptoLens" />
       {/* Dashboard Content */}

@@ -7,7 +7,8 @@
 <p align="center">
   <a href="https://nextjs.org">Next.js</a> · <a href="https://supabase.com">Supabase</a> · <a href="https://cloud.redis.io/">Redis Cloud</a> · <a href="https://www.walletconnect.com/">WalletConnect</a>
 </p>
-<p align="center"><a href="https://cryptolens.casaislabs.com/">Live Demo</a></p>
+
+> Demo retired. This repository is kept as a code reference.
 
 ## Table of Contents
 - [Overview](#overview)
@@ -31,7 +32,6 @@
 
 ## Overview
 CryptoLens is a dApp to explore tokens, manage favorites, and visualize market metrics with secure authentication (Google + Wallet via SIWE/personal_sign), user profiles in Supabase, and centralized caching in Redis. Built with Next.js (Pages Router), React, RainbowKit/wagmi, Supabase, and Tailwind/Shadcn.
-Live demo: https://cryptolens.casaislabs.com/
 
 ## Features
 - Token exploration with price, 24h change, market cap, and volume.
@@ -93,6 +93,7 @@ Create a `.env` file at the project root:
 ```env
 # Environment
 NODE_ENV=development
+NEXT_PUBLIC_SITE_URL=
 NEXTAUTH_URL=http://localhost:3000
 NEXTAUTH_SECRET=put_a_strong_random_secret_here
 

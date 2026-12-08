@@ -31,6 +31,7 @@ import { Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { parseApiError, getFriendlyErrorMessage } from '@/lib/apiErrors';
 import Head from "next/head";
+import { SITE_URL } from "@/lib/siteUrl";
 import Image from "next/image";
 
 export default function LoginPage() {
@@ -301,7 +302,7 @@ export default function LoginPage() {
       <Head>
         <title>CryptoLens — Sign In</title>
         <meta name="description" content="Sign in to CryptoLens to sync your favorites and personalize your dashboard." />
-        <link rel="canonical" href="https://cryptolens.casaislabs.com/login" />
+        <link rel="canonical" href={`${SITE_URL}/login`} />
       </Head>
       {status === "loading" ? (
         <div className="text-center text-white p-10">Checking session...</div>

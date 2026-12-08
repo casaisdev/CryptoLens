@@ -2,6 +2,7 @@ import { useRouter } from "next/router";
 import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import Head from "next/head";
+import { SITE_URL } from "@/lib/siteUrl";
 import Image from "next/image";
 
 export default function Home() {
@@ -22,7 +23,7 @@ export default function Home() {
         <title>CryptoLens — Web3 Dashboard</title>
         <meta name="description" content="Discover and track crypto tokens, manage favorites, and explore Web3 with CryptoLens." />
         <meta name="keywords" content="CryptoLens, crypto dashboard, web3, tokens, price tracking, favorites, blockchain" />
-        <link rel="canonical" href="https://cryptolens.casaislabs.com/" />
+        <link rel="canonical" href={`${SITE_URL}/`} />
       </Head>
       <div className="text-center animate-fade-in">
         <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm mb-4">
